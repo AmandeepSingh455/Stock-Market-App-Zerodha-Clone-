@@ -1,4 +1,11 @@
+import { Routes, Route } from "react-router-dom";
+import ProductHero from "./landing_page/products/Hero";
+import PricingHero from "./landing_page/pricing/Hero";
+import AboutPage from "./landing_page/about/AboutPage";
+import SuppotHero from "./landing_page/support/Hero";
+import SignUP from "./landing_page/signup/SignUp";
 import Footer from "./Footer";
+
 import Awards from "./landing_page/home/Awards";
 import Education from "./landing_page/home/Education";
 import Hero from "./landing_page/home/Hero";
@@ -6,17 +13,36 @@ import Pricing from "./landing_page/home/Pricing";
 import Stat from "./landing_page/home/Stats";
 import Navbar from "./Navbar";
 import OpenAcc from "./OpenAcc";
+// import AboutPage from "./landing_page/about/AboutPage";
+
 
 function App() {
   return (
     <>
       <Navbar />
-      <Hero />
-      <Awards />
-      <Stat />
-      <Pricing />
-      <Education />
-      <OpenAcc />
+
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <Hero />
+              <Awards />
+              <Stat />
+              <Pricing />
+              <Education />
+              <OpenAcc />
+            </>
+          }
+        />
+
+        <Route path="/about" element={<AboutPage/>} />
+        <Route path="/products" element={<ProductHero/>} />
+        <Route path="/pricing" element={<PricingHero/>} />
+        <Route path="/signup" element={<SignUP/>} />
+        <Route path="/support" element={<SuppotHero/>} />
+      </Routes>
+
       <Footer />
     </>
   );
