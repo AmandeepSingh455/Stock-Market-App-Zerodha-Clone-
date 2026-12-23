@@ -1,11 +1,16 @@
-import Pricing from "../home/Pricing";
+// import Pricing from "../home/Pricing";
 import Brojkerage from "./Brojkerage";
+import OpenAcc from "../../OpenAcc";
+import PricingPage from "./PricingPage";
 
 function PricingHero() {
-    return ( <>
-    <Brojkerage/>
-    <Pricing/>
-    </> );
+  return (
+    <>
+      <PricingPage />
+      <OpenAcc/>
+      <Brojkerage />
+    </>
+  );
 }
 
 export default PricingHero;
