@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import ProductHero from "./landing_page/products/Hero";
+import ProductsPage from "./landing_page/products/ProductsPage";
 import PricingHero from "./landing_page/pricing/Hero";
 import AboutPage from "./landing_page/about/AboutPage";
 import SuppotHero from "./landing_page/support/Hero";
@@ -38,7 +38,7 @@ function App() {
         />
 
         <Route path="/about" element={<AboutPage/>} />
-        <Route path="/products" element={<ProductHero/>} />
+        <Route path="/products" element={<ProductsPage/>} />
         <Route path="/pricing" element={<PricingHero/>} />
         <Route path="/signup" element={<SignUP/>} />
         <Route path="/support" element={<SuppotHero/>} />
