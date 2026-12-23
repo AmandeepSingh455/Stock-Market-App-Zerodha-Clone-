@@ -13,6 +13,7 @@ import Pricing from "./landing_page/home/Pricing";
 import Stat from "./landing_page/home/Stats";
 import Navbar from "./Navbar";
 import OpenAcc from "./OpenAcc";
+import NotFound from "./landing_page/notfound";
 // import AboutPage from "./landing_page/about/AboutPage";
 
 
@@ -41,6 +42,7 @@ function App() {
         <Route path="/pricing" element={<PricingHero/>} />
         <Route path="/signup" element={<SignUP/>} />
         <Route path="/support" element={<SuppotHero/>} />
+        <Route path="*" element={<NotFound/>} />
       </Routes>
 
       <Footer />
