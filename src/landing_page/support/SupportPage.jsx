@@ -1,7 +1,13 @@
+import SupportHero from "./Hero";
+import CreateTicket from "./CreateTicket";
+
 function SupportPage() {
-    return ( 
-        <h1>SupportPage</h1>
-     );
+  return (
+    <>
+      <SupportHero />
+      <CreateTicket />
+    </>
+  );
 }
 
 export default SupportPage;

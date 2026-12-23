@@ -1,8 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 import ProductsPage from "./landing_page/products/ProductsPage";
 import PricingHero from "./landing_page/pricing/Hero";
+import SupportPage from "./landing_page/support/SupportPage";
 import AboutPage from "./landing_page/about/AboutPage";
-import SuppotHero from "./landing_page/support/Hero";
+// import SuppotHero from "./landing_page/support/Hero";
 import SignUP from "./landing_page/signup/SignUp";
 import Footer from "./Footer";
 
@@ -41,7 +42,7 @@ function App() {
         <Route path="/products" element={<ProductsPage/>} />
         <Route path="/pricing" element={<PricingHero/>} />
         <Route path="/signup" element={<SignUP/>} />
-        <Route path="/support" element={<SuppotHero/>} />
+        <Route path="/support" element={<SupportPage/>} />
         <Route path="*" element={<NotFound/>} />
       </Routes>
 
