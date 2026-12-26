@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { FRONTEND_URL } from "../config";
 
 const Menu = () => {
   const { user, logout } = useAuth();
@@ -9,6 +10,7 @@ const Menu = () => {
 
   const handleMenuClick = (index) => {
     setSelectedMenu(index);
+    setIsProfileDropdownOpen(false);
   };
 
   const handleProfileClick = () => {
@@ -110,41 +112,85 @@ const Menu = () => {
                 top: "100%",
                 right: 0,
                 marginTop: "8px",
-                minWidth: "160px",
+                minWidth: "200px",
                 background: "#fff",
                 border: "1px solid rgb(224, 224, 224)",
                 borderRadius: "4px",
                 boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
-                padding: "10px 12px",
+                padding: "12px",
                 zIndex: 50,
               }}
             >
               <p
                 style={{
+                  fontSize: "0.85rem",
+                  fontWeight: 500,
+                  color: "rgb(70, 70, 70)",
+                  marginBottom: "2px",
+                }}
+              >
+                {user?.fullName}
+              </p>
+              <p
+                style={{
                   fontSize: "0.75rem",
                   color: "rgb(145, 145, 145)",
-                  marginBottom: "8px",
+                  marginBottom: "10px",
                   wordBreak: "break-word",
                 }}
               >
                 {user?.email}
               </p>
-              <button
-                type="button"
-                onClick={logout}
+              <div
                 style={{
-                  width: "100%",
-                  padding: "6px 10px",
-                  fontSize: "0.8rem",
-                  color: "#fff",
-                  background: "#4184f3",
-                  border: "none",
-                  borderRadius: "3px",
-                  cursor: "pointer",
+                  borderTop: "1px solid rgb(235, 234, 234)",
+                  paddingTop: "8px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
                 }}
               >
-                Logout
-              </button>
+                <Link
+                  to="/account"
+                  onClick={() => handleMenuClick(7)}
+                  style={{
+                    fontSize: "0.8rem",
+                    color: "rgb(70, 70, 70)",
+                    textDecoration: "none",
+                    padding: "4px 2px",
+                  }}
+                >
+                  My Account
+                </Link>
+                <a
+                  href={FRONTEND_URL}
+                  style={{
+                    fontSize: "0.8rem",
+                    color: "rgb(70, 70, 70)",
+                    textDecoration: "none",
+                    padding: "4px 2px",
+                  }}
+                >
+                  Back to Website
+                </a>
+                <button
+                  type="button"
+                  onClick={logout}
+                  style={{
+                    width: "100%",
+                    marginTop: "4px",
+                    padding: "6px 10px",
+                    fontSize: "0.8rem",
+                    color: "#fff",
+                    background: "#4184f3",
+                    border: "none",
+                    borderRadius: "3px",
+                    cursor: "pointer",
+                  }}
+                >
+                  Logout
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -15,12 +15,17 @@ const authRoutes = require("./routes/authRoutes");
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
 
-const allowedOrigins = (
-  process.env.ALLOWED_ORIGINS || "http://localhost:5173,http://localhost:5174"
-)
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      process.env.FRONTEND_URL || "http://localhost:5174",
+      process.env.DASHBOARD_URL || "http://localhost:5173",
+      ...(process.env.ALLOWED_ORIGINS || "").split(","),
+    ]
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+  )
+);
 
 const app = express();
 

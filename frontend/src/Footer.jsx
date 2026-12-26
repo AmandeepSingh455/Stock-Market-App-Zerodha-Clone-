@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "./context/AuthContext";
+import { DASHBOARD_URL } from "./config";
 import "./Footer.css";
 
 const columns = {
@@ -307,7 +309,12 @@ function Disclosures({ links }) {
 }
 
 export default function Footer({ links = {} }) {
-  const urls = { ...defaultLinks, ...links };
+  const { isAuthenticated } = useAuth();
+  const urls = {
+    ...defaultLinks,
+    ...(isAuthenticated ? { "Open demat account": DASHBOARD_URL } : {}),
+    ...links,
+  };
 
   return (
     <footer className="zf-footer">

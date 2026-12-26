@@ -1,4 +1,10 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { DASHBOARD_URL } from "../../config";
+
 function Universe() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <div className="container mt-3">
       <div className="row text-center">
@@ -31,15 +37,29 @@ function Universe() {
           <img src="/Media/smallcaseLogo.png" alt="" />
           <p className="text-small text-muted">Thematic investment plateform</p>
         </div>
-        <button
-          className="p-2 btn btn-primary fs-5 mt-5 mb-5"
-          style={{
-            width: "20%",
-            margin: "0 auto",
-          }}
-        >
-          Sign up for free
-        </button>
+        {isAuthenticated ? (
+          <a
+            href={DASHBOARD_URL}
+            className="p-2 btn btn-primary fs-5 mt-5 mb-5"
+            style={{
+              width: "20%",
+              margin: "0 auto",
+            }}
+          >
+            Open Dashboard
+          </a>
+        ) : (
+          <Link
+            to="/signup"
+            className="p-2 btn btn-primary fs-5 mt-5 mb-5"
+            style={{
+              width: "20%",
+              margin: "0 auto",
+            }}
+          >
+            Sign up for free
+          </Link>
+        )}
       </div>
     </div>
   );

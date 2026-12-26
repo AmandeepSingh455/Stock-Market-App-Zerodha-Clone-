@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import api, { clearCsrfToken } from "../api";
-
-const LOGIN_URL = "http://localhost:5174/login";
+import { FRONTEND_URL } from "../config";
 
 const AuthContext = createContext({
   user: null,
@@ -36,7 +35,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       clearCsrfToken();
       setUser(null);
-      window.location.href = LOGIN_URL;
+      window.location.href = FRONTEND_URL;
     }
   };
 
