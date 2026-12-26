@@ -1,48 +1,79 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+
 function Navbar() {
+  const { isAuthenticated, user, logout } = useAuth();
+
   return (
     <nav className="navbar border-bottom bg-white py-3">
       <div className="container  d-flex justify-content-between align-items-center flex-wrap gap-3">
-        
-        <a className="navbar-brand" href="/">
+        <Link className="navbar-brand" to="/">
           <img
             src="/Media/logo.svg"
             alt="Zerodha"
             style={{ width: "130px" }}
           />
-        </a>
+        </Link>
 
         <ul className="d-flex align-items-center flex-wrap gap-4 list-unstyled mb-0">
-          <li>
-            <a className="nav-link active" href="/signup">
-              Signup
-            </a>
-          </li>
+          {!isAuthenticated && (
+            <>
+              <li>
+                <Link className="nav-link active" to="/signup">
+                  Signup
+                </Link>
+              </li>
+              <li>
+                <Link className="nav-link active" to="/login">
+                  Login
+                </Link>
+              </li>
+            </>
+          )}
 
           <li>
-            <a className="nav-link active" href="/about">
+            <Link className="nav-link active" to="/about">
               About
-            </a>
+            </Link>
           </li>
 
           <li>
-            <a className="nav-link active" href="/products">
+            <Link className="nav-link active" to="/products">
               Products
-            </a>
+            </Link>
           </li>
 
           <li>
-            <a className="nav-link active" href="/pricing">
+            <Link className="nav-link active" to="/pricing">
               Pricing
-            </a>
+            </Link>
           </li>
 
           <li>
-            <a className="nav-link active" href="/support">
+            <Link className="nav-link active" to="/support">
               Support
-            </a>
+            </Link>
           </li>
-        </ul>
 
+          {isAuthenticated && (
+            <>
+              <li>
+                <a className="nav-link active" href="http://localhost:5173">
+                  {user?.fullName}
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary btn-sm"
+                  onClick={logout}
+                >
+                  Logout
+                </button>
+              </li>
+            </>
+          )}
+        </ul>
       </div>
     </nav>
   );

@@ -5,6 +5,7 @@ import SupportPage from "./landing_page/support/SupportPage";
 import AboutPage from "./landing_page/about/AboutPage";
 // import SuppotHero from "./landing_page/support/Hero";
 import SignUP from "./landing_page/signup/SignUp";
+import Login from "./landing_page/auth/Login";
 import Footer from "./Footer";
 
 import Awards from "./landing_page/home/Awards";
@@ -42,6 +43,7 @@ function App() {
         <Route path="/products" element={<ProductsPage/>} />
         <Route path="/pricing" element={<PricingHero/>} />
         <Route path="/signup" element={<SignUP/>} />
+        <Route path="/login" element={<Login/>} />
         <Route path="/support" element={<SupportPage/>} />
         <Route path="*" element={<NotFound/>} />
       </Routes>
