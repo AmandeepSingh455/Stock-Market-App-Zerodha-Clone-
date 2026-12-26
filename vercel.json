@@ -2,37 +2,42 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "backend": {
-      "root": "backend/",
-      "framework": "express",
-      "entrypoint": "index.js"
+      "root": "backend",
+      "framework": "express"
     },
     "dashboard": {
-      "root": "dashboard/",
-      "framework": "vite",
-      "outputDirectory": "dist"
+      "root": "dashboard",
+      "framework": "vite"
     },
     "frontend": {
-      "root": "frontend/",
-      "framework": "vite",
-      "outputDirectory": "dist"
+      "root": "frontend",
+      "framework": "vite"
     }
   },
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": { "service": "backend", "path": "/api/$1" }
-    },
-    {
       "source": "/dashboard",
-      "destination": { "service": "dashboard", "path": "/dashboard/" }
+      "destination": {
+        "service": "dashboard"
+      }
     },
     {
       "source": "/dashboard/(.*)",
-      "destination": { "service": "dashboard", "path": "/dashboard/$1" }
+      "destination": {
+        "service": "dashboard"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
     },
     {
       "source": "/(.*)",
-      "destination": { "service": "frontend" }
+      "destination": {
+        "service": "frontend"
+      }
     }
   ]
 }
