@@ -1,40 +1,38 @@
 {
-  "version": 2,
-  "buildCommand": "npm run build",
-  "outputDirectory": "public",
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "backend/**"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend/",
+      "framework": "express",
+      "entrypoint": "index.js"
+    },
+    "dashboard": {
+      "root": "dashboard/",
+      "framework": "vite",
+      "outputDirectory": "dist"
+    },
+    "frontend": {
+      "root": "frontend/",
+      "framework": "vite",
+      "outputDirectory": "dist"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/dashboard/assets/(.*)",
-      "destination": "/dashboard/assets/$1"
-    },
-    {
-      "source": "/dashboard/logo.png",
-      "destination": "/dashboard/logo.png"
-    },
-    {
-      "source": "/dashboard/robots.txt",
-      "destination": "/dashboard/robots.txt"
+      "destination": { "service": "backend", "path": "/api/$1" }
     },
     {
       "source": "/dashboard",
-      "destination": "/dashboard/index.html"
+      "destination": { "service": "dashboard", "path": "/dashboard/" }
     },
     {
       "source": "/dashboard/(.*)",
-      "destination": "/dashboard/index.html"
+      "destination": { "service": "dashboard", "path": "/dashboard/$1" }
     },
     {
-      "source": "/((?!api/|dashboard|Media/|assets/).*)",
-      "destination": "/index.html"
+      "source": "/(.*)",
+      "destination": { "service": "frontend" }
     }
   ]
 }
