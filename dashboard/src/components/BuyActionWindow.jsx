@@ -2,6 +2,7 @@ import React, { useState, useContext } from "react";
 import { Link } from "react-router-dom";
 
 import api from "../api";
+import { DEMO_MODE } from "../config";
 
 import GeneralContext from "./GeneralContext";
 
@@ -16,6 +17,10 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
 
   const handleBuyClick = async (e) => {
     e.preventDefault();
+    if (DEMO_MODE) {
+      setErrorMessage("Read-only demo mode: order submission is disabled.");
+      return;
+    }
     if (isSubmitting) return;
 
     const qty = Number(stockQuantity);
@@ -35,7 +40,7 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
     setIsSubmitting(true);
 
     try {
-      const res = await api.post("/newOrder", {
+      const res = await api.post("/api/newOrder", {
         name: uid,
         qty,
         price,
@@ -108,9 +113,13 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
             to=""
             className="btn btn-blue"
             onClick={handleBuyClick}
-            style={isSubmitting ? { opacity: 0.6, pointerEvents: "none" } : undefined}
+            style={
+              isSubmitting || DEMO_MODE
+                ? { opacity: 0.6, pointerEvents: "none" }
+                : undefined
+            }
           >
-            {isSubmitting ? "Placing..." : "Buy"}
+            {DEMO_MODE ? "Demo Only" : isSubmitting ? "Placing..." : "Buy"}
           </Link>
           <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
             Cancel

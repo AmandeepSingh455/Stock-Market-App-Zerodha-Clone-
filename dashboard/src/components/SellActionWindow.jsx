@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 
 import api from "../api";
+import { DEMO_MODE } from "../config";
 
 import GeneralContext from "./GeneralContext";
 
@@ -19,7 +20,7 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
   useEffect(() => {
     setIsLoadingHolding(true);
     api
-      .get("/allHoldings")
+      .get("/api/allHoldings")
       .then((res) => {
         const match = res.data.find(
           (stock) => stock.name.toUpperCase() === uid.toUpperCase()
@@ -44,6 +45,10 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
 
   const handleSellClick = async (e) => {
     e.preventDefault();
+    if (DEMO_MODE) {
+      setErrorMessage("Read-only demo mode: order submission is disabled.");
+      return;
+    }
     if (isSubmitting || isLoadingHolding) return;
 
     const qty = Number(stockQuantity);
@@ -75,7 +80,7 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
     setIsSubmitting(true);
 
     try {
-      const res = await api.post("/newOrder", {
+      const res = await api.post("/api/newOrder", {
         name: uid,
         qty,
         price,
@@ -148,13 +153,13 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
             className="btn"
             style={{
               background: "#ff5722",
-              ...(isSubmitting || isLoadingHolding
+              ...(isSubmitting || isLoadingHolding || DEMO_MODE
                 ? { opacity: 0.6, pointerEvents: "none" }
                 : {}),
             }}
             onClick={handleSellClick}
           >
-            {isSubmitting ? "Placing..." : "Sell"}
+            {DEMO_MODE ? "Demo Only" : isSubmitting ? "Placing..." : "Sell"}
           </Link>
           <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
             Cancel

@@ -14,6 +14,8 @@ const authRoutes = require("./routes/authRoutes");
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
+const isDemoMode = process.env.DEMO_MODE === "true";
+const dbName = process.env.MONGO_DB_NAME || (isDemoMode ? "zerodha_demo" : "zerodha");
 
 const allowedOrigins = Array.from(
   new Set(
@@ -28,6 +30,8 @@ const allowedOrigins = Array.from(
 );
 
 const app = express();
+
+app.set("trust proxy", 1);
 
 app.use(
   cors({
@@ -47,9 +51,48 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
+let cachedConnection = null;
+
+async function connectDB() {
+  if (cachedConnection && mongoose.connection.readyState === 1) {
+    return cachedConnection;
+  }
+
+  if (!uri) {
+    throw new Error("MONGO_URL environment variable is not configured");
+  }
+
+  cachedConnection = await mongoose.connect(uri, { dbName });
+  HoldingModel.useConnection(mongoose.connection);
+  PositionsModel.useConnection(mongoose.connection);
+  OrdersModel.useConnection(mongoose.connection);
+  UserModel.useConnection(mongoose.connection);
+
+  await UserModel.createIndexes();
+  return cachedConnection;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    return next();
+  } catch (err) {
+    console.error("Database connection error:", err.message);
+    return res.status(500).json({ message: "Database connection failed" });
+  }
+});
+
+app.get("/api/health", (req, res) => {
+  return res.json({
+    status: "ok",
+    demoMode: isDemoMode,
+    databaseConnected: mongoose.connection.readyState === 1,
+  });
+});
+
 app.use("/api/auth", authRoutes);
 
-app.get("/allHoldings", requireAuth, async (req, res) => {
+const getAllHoldings = async (req, res) => {
   try {
     const allHoldings = await HoldingModel.find({});
     res.json(allHoldings);
@@ -57,9 +100,9 @@ app.get("/allHoldings", requireAuth, async (req, res) => {
     console.error("Error fetching holdings:", err);
     res.status(500).json({ message: "Failed to fetch holdings" });
   }
-});
+};
 
-app.get("/allPositions", requireAuth, async (req, res) => {
+const getAllPositions = async (req, res) => {
   try {
     const allPositions = await PositionsModel.find({});
     res.json(allPositions);
@@ -67,9 +110,9 @@ app.get("/allPositions", requireAuth, async (req, res) => {
     console.error("Error fetching positions:", err);
     res.status(500).json({ message: "Failed to fetch positions" });
   }
-});
+};
 
-app.get("/allOrders", requireAuth, async (req, res) => {
+const getAllOrders = async (req, res) => {
   try {
     const allOrders = await OrdersModel.find({}).sort({ _id: -1 });
     res.json(allOrders);
@@ -77,9 +120,15 @@ app.get("/allOrders", requireAuth, async (req, res) => {
     console.error("Error fetching orders:", err);
     res.status(500).json({ message: "Failed to fetch orders" });
   }
-});
+};
 
-app.post("/newOrder", requireAuth, verifyCsrf, async (req, res) => {
+const createNewOrder = async (req, res) => {
+  if (isDemoMode) {
+    return res.status(403).json({
+      message: "Read-only demo mode: order submission is disabled.",
+    });
+  }
+
   try {
     if (!req.body) {
       return res.status(400).json({ message: "Request body is missing" });
@@ -199,26 +248,32 @@ app.post("/newOrder", requireAuth, verifyCsrf, async (req, res) => {
     console.error("Error creating order:", err);
     return res.status(500).json({ message: "Failed to place order" });
   }
-});
+};
 
-mongoose
-  .connect(uri, { dbName: "zerodha" })
-  .then(async () => {
-    HoldingModel.useConnection(mongoose.connection);
-    PositionsModel.useConnection(mongoose.connection);
-    OrdersModel.useConnection(mongoose.connection);
-    UserModel.useConnection(mongoose.connection);
+// Local & Vercel single-origin routes
+app.get("/allHoldings", requireAuth, getAllHoldings);
+app.get("/api/allHoldings", requireAuth, getAllHoldings);
 
-    await UserModel.createIndexes();
+app.get("/allPositions", requireAuth, getAllPositions);
+app.get("/api/allPositions", requireAuth, getAllPositions);
 
-    console.log("DB started!");
-    console.log("Orders DB:", OrdersModel.db.readyState);
-    console.log("Same connection:", OrdersModel.db === mongoose.connection);
+app.get("/allOrders", requireAuth, getAllOrders);
+app.get("/api/allOrders", requireAuth, getAllOrders);
 
-    app.listen(PORT, () => {
-      console.log("App started!");
+app.post("/newOrder", requireAuth, verifyCsrf, createNewOrder);
+app.post("/api/newOrder", requireAuth, verifyCsrf, createNewOrder);
+
+if (require.main === module) {
+  connectDB()
+    .then(() => {
+      console.log(`DB started (${dbName})!`);
+      app.listen(PORT, () => {
+        console.log(`App started on port ${PORT}!`);
+      });
+    })
+    .catch((err) => {
+      console.log(err.message);
     });
-  })
-  .catch((err) => {
-    console.log(err.message);
-  });
+}
+
+module.exports = app;

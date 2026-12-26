@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "backend/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/dashboard/assets/(.*)",
+      "destination": "/dashboard/assets/$1"
+    },
+    {
+      "source": "/dashboard/logo.png",
+      "destination": "/dashboard/logo.png"
+    },
+    {
+      "source": "/dashboard/robots.txt",
+      "destination": "/dashboard/robots.txt"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard/index.html"
+    },
+    {
+      "source": "/dashboard/(.*)",
+      "destination": "/dashboard/index.html"
+    },
+    {
+      "source": "/((?!api/|dashboard|Media/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

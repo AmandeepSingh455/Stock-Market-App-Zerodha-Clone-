@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { FRONTEND_URL } from "../config";
+import { getFrontendRoute } from "../config";
 
-const LOGIN_URL = `${FRONTEND_URL}/login`;
+const LOGIN_URL = getFrontendRoute("/login");
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, isLoading } = useAuth();
