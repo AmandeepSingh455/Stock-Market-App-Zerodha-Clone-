@@ -1,0 +1,124 @@
+import React, { useState, useEffect, useContext } from "react";
+import api from "../api";
+import { VerticalGraph } from "./VerticalGraph";
+import GeneralContext from "./GeneralContext";
+
+const Holdings = () => {
+  const { refreshTrigger } = useContext(GeneralContext);
+  const [allHoldings, setAllHoldings] = useState([]);
+
+  useEffect(() => {
+    api
+      .get("/allHoldings")
+      .then((res) => {
+        setAllHoldings(res.data);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch holdings:", err);
+      });
+  }, [refreshTrigger]);
+
+  const labels = allHoldings.map((stock) => stock.name);
+
+  const data = {
+    labels,
+    datasets: [
+      {
+        label: "Stock Price",
+        data: allHoldings.map((stock) => stock.price),
+        backgroundColor: "rgba(255, 99, 132, 0.5)",
+      },
+    ],
+  };
+
+  const totalInvestment = allHoldings.reduce(
+    (sum, stock) => sum + stock.avg * stock.qty,
+    0
+  );
+  const currentValue = allHoldings.reduce(
+    (sum, stock) => sum + stock.price * stock.qty,
+    0
+  );
+  const totalPnL = currentValue - totalInvestment;
+  const pnlPercent =
+    totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
+
+  const [investmentWhole, investmentDecimal] = totalInvestment
+    .toFixed(2)
+    .split(".");
+  const [currentWhole, currentDecimal] = currentValue.toFixed(2).split(".");
+
+  return (
+    <>
+      <h3 className="title">Holdings ({allHoldings.length})</h3>
+
+      <div className="order-table">
+        <table>
+          <tr>
+            <th>Instrument</th>
+            <th>Qty.</th>
+            <th>Avg. cost</th>
+            <th>LTP</th>
+            <th>Cur. val</th>
+            <th>P&L</th>
+            <th>Net chg.</th>
+            <th>Day chg.</th>
+          </tr>
+
+          {allHoldings.map((stock, index) => {
+            const curValue = stock.price * stock.qty;
+            const isProfit = curValue - stock.avg * stock.qty >= 0.0;
+            const profClass = isProfit ? "profit" : "loss";
+            const dayClass = stock.isLoss ? "loss" : "profit";
+
+            return (
+              <tr key={stock._id || index}>
+                <td>{stock.name}</td>
+                <td>{stock.qty}</td>
+                <td>{stock.avg.toFixed(2)}</td>
+                <td>{stock.price.toFixed(2)}</td>
+                <td>{curValue.toFixed(2)}</td>
+                <td className={profClass}>
+                  {(curValue - stock.avg * stock.qty).toFixed(2)}
+                </td>
+                <td className={profClass}>{stock.net}</td>
+                <td className={dayClass}>{stock.day}</td>
+              </tr>
+            );
+          })}
+        </table>
+      </div>
+
+      <div className="row">
+        <div className="col">
+          <h5>
+            {Number(investmentWhole).toLocaleString("en-IN")}.
+            <span>{investmentDecimal}</span>{" "}
+          </h5>
+          <p>Total investment</p>
+        </div>
+        <div className="col">
+          <h5>
+            {Number(currentWhole).toLocaleString("en-IN")}.
+            <span>{currentDecimal}</span>{" "}
+          </h5>
+          <p>Current value</p>
+        </div>
+        <div className="col">
+          <h5>
+            {totalPnL.toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}{" "}
+            ({pnlPercent >= 0 ? "+" : ""}
+            {pnlPercent.toFixed(2)}%)
+          </h5>
+          <p>P&L</p>
+        </div>
+      </div>
+      <VerticalGraph data={data} />
+    </>
+  );
+};
+
+export default Holdings;
