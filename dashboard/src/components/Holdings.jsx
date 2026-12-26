@@ -9,7 +9,7 @@ const Holdings = () => {
 
   useEffect(() => {
     api
-      .get("/allHoldings")
+      .get("/api/allHoldings")
       .then((res) => {
         setAllHoldings(res.data);
       })

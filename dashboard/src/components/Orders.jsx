@@ -10,7 +10,7 @@ const Orders = () => {
 
   useEffect(() => {
     api
-      .get("/allOrders")
+      .get("/api/allOrders")
       .then((res) => {
         setAllOrders(res.data);
         setError("");

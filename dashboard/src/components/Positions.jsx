@@ -6,7 +6,7 @@ const Positions = () => {
 
   useEffect(() => {
     api
-      .get("/allPositions")
+      .get("/api/allPositions")
       .then((res) => {
         setAllPositions(res.data);
       })
