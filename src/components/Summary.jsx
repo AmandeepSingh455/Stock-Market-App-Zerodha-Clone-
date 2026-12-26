@@ -1,6 +1,37 @@
-import React from "react";
+import React, { useState, useEffect, useContext } from "react";
+import api from "../api";
+import GeneralContext from "./GeneralContext";
 
 const Summary = () => {
+  const { refreshTrigger } = useContext(GeneralContext);
+  const [allHoldings, setAllHoldings] = useState([]);
+
+  useEffect(() => {
+    api
+      .get("/allHoldings")
+      .then((res) => {
+        setAllHoldings(res.data);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch summary holdings:", err);
+      });
+  }, [refreshTrigger]);
+
+  const totalInvestment = allHoldings.reduce(
+    (sum, stock) => sum + stock.avg * stock.qty,
+    0
+  );
+  const currentValue = allHoldings.reduce(
+    (sum, stock) => sum + stock.price * stock.qty,
+    0
+  );
+  const totalPnL = currentValue - totalInvestment;
+  const pnlPercent =
+    totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
+  const pnlClass = totalPnL >= 0 ? "profit" : "loss";
+
+  const formatK = (value) => `${(value / 1000).toFixed(2)}k`;
+
   return (
     <>
       <div className="username">
@@ -34,13 +65,17 @@ const Summary = () => {
 
       <div className="section">
         <span>
-          <p>Holdings (13)</p>
+          <p>Holdings ({allHoldings.length})</p>
         </span>
 
         <div className="data">
           <div className="first">
-            <h3 className="profit">
-              1.55k <small>+5.20%</small>{" "}
+            <h3 className={pnlClass}>
+              {formatK(totalPnL)}{" "}
+              <small>
+                {pnlPercent >= 0 ? "+" : ""}
+                {pnlPercent.toFixed(2)}%
+              </small>{" "}
             </h3>
             <p>P&L</p>
           </div>
@@ -48,10 +83,10 @@ const Summary = () => {
 
           <div className="second">
             <p>
-              Current Value <span>31.43k</span>{" "}
+              Current Value <span>{formatK(currentValue)}</span>{" "}
             </p>
             <p>
-              Investment <span>29.88k</span>{" "}
+              Investment <span>{formatK(totalInvestment)}</span>{" "}
             </p>
           </div>
         </div>

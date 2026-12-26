@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const Menu = () => {
+  const { user, logout } = useAuth();
   const [selectedMenu, setSelectedMenu] = useState(0);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
@@ -10,8 +11,15 @@ const Menu = () => {
     setSelectedMenu(index);
   };
 
-  const handleProfileClick = (index) => {
-    setIsProfileDropdownOpen( !isProfileDropdownOpen);
+  const handleProfileClick = () => {
+    setIsProfileDropdownOpen(!isProfileDropdownOpen);
+  };
+
+  const getInitials = (name) => {
+    if (!name) return "ZU";
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
 
   const menuClass = "menu";
@@ -19,7 +27,7 @@ const Menu = () => {
 
   return (
     <div className="menu-container">
-      <img src="logo.png" style={{ width: "50px" }} />
+      <img src="logo.png" alt="Logo" style={{ width: "50px" }} />
       <div className="menus">
         <ul>
           <li>
@@ -30,7 +38,6 @@ const Menu = () => {
             >
               <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
                 Dashboard
-                
               </p>
             </Link>
           </li>
@@ -91,9 +98,55 @@ const Menu = () => {
           </li>
         </ul>
         <hr />
-        <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">ZU</div>
-          <p className="username">USERID</p>
+        <div style={{ position: "relative" }}>
+          <div className="profile" onClick={handleProfileClick}>
+            <div className="avatar">{getInitials(user?.fullName)}</div>
+            <p className="username">{user?.fullName || "USERID"}</p>
+          </div>
+          {isProfileDropdownOpen && (
+            <div
+              style={{
+                position: "absolute",
+                top: "100%",
+                right: 0,
+                marginTop: "8px",
+                minWidth: "160px",
+                background: "#fff",
+                border: "1px solid rgb(224, 224, 224)",
+                borderRadius: "4px",
+                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.08)",
+                padding: "10px 12px",
+                zIndex: 50,
+              }}
+            >
+              <p
+                style={{
+                  fontSize: "0.75rem",
+                  color: "rgb(145, 145, 145)",
+                  marginBottom: "8px",
+                  wordBreak: "break-word",
+                }}
+              >
+                {user?.email}
+              </p>
+              <button
+                type="button"
+                onClick={logout}
+                style={{
+                  width: "100%",
+                  padding: "6px 10px",
+                  fontSize: "0.8rem",
+                  color: "#fff",
+                  background: "#4184f3",
+                  border: "none",
+                  borderRadius: "3px",
+                  cursor: "pointer",
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

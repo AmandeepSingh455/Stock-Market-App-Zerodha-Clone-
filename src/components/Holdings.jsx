@@ -1,13 +1,24 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import api from "../api";
 import { VerticalGraph } from "./VerticalGraph";
-
-import { holdings } from "../data/data";
+import GeneralContext from "./GeneralContext";
 
 const Holdings = () => {
-  const [allHoldings] = useState(holdings);
+  const { refreshTrigger } = useContext(GeneralContext);
+  const [allHoldings, setAllHoldings] = useState([]);
 
-  // const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
-  const labels = allHoldings.map((subArray) => subArray["name"]);
+  useEffect(() => {
+    api
+      .get("/allHoldings")
+      .then((res) => {
+        setAllHoldings(res.data);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch holdings:", err);
+      });
+  }, [refreshTrigger]);
+
+  const labels = allHoldings.map((stock) => stock.name);
 
   const data = {
     labels,
@@ -20,21 +31,22 @@ const Holdings = () => {
     ],
   };
 
-  // export const data = {
-  //   labels,
-  //   datasets: [
-  // {
-  //   label: 'Dataset 1',
-  //   data: labels.map(() => faker.datatype.number({ min: 0, max: 1000 })),
-  //   backgroundColor: 'rgba(255, 99, 132, 0.5)',
-  // },
-  //     {
-  //       label: 'Dataset 2',
-  //       data: labels.map(() => faker.datatype.number({ min: 0, max: 1000 })),
-  //       backgroundColor: 'rgba(53, 162, 235, 0.5)',
-  //     },
-  //   ],
-  // };
+  const totalInvestment = allHoldings.reduce(
+    (sum, stock) => sum + stock.avg * stock.qty,
+    0
+  );
+  const currentValue = allHoldings.reduce(
+    (sum, stock) => sum + stock.price * stock.qty,
+    0
+  );
+  const totalPnL = currentValue - totalInvestment;
+  const pnlPercent =
+    totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
+
+  const [investmentWhole, investmentDecimal] = totalInvestment
+    .toFixed(2)
+    .split(".");
+  const [currentWhole, currentDecimal] = currentValue.toFixed(2).split(".");
 
   return (
     <>
@@ -60,7 +72,7 @@ const Holdings = () => {
             const dayClass = stock.isLoss ? "loss" : "profit";
 
             return (
-              <tr key={index}>
+              <tr key={stock._id || index}>
                 <td>{stock.name}</td>
                 <td>{stock.qty}</td>
                 <td>{stock.avg.toFixed(2)}</td>
@@ -80,18 +92,27 @@ const Holdings = () => {
       <div className="row">
         <div className="col">
           <h5>
-            29,875.<span>55</span>{" "}
+            {Number(investmentWhole).toLocaleString("en-IN")}.
+            <span>{investmentDecimal}</span>{" "}
           </h5>
           <p>Total investment</p>
         </div>
         <div className="col">
           <h5>
-            31,428.<span>95</span>{" "}
+            {Number(currentWhole).toLocaleString("en-IN")}.
+            <span>{currentDecimal}</span>{" "}
           </h5>
           <p>Current value</p>
         </div>
         <div className="col">
-          <h5>1,553.40 (+5.20%)</h5>
+          <h5>
+            {totalPnL.toLocaleString("en-IN", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}{" "}
+            ({pnlPercent >= 0 ? "+" : ""}
+            {pnlPercent.toFixed(2)}%)
+          </h5>
           <p>P&L</p>
         </div>
       </div>
