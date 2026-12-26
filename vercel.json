@@ -1,52 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "backend": {
-      "root": "backend",
-      "framework": "express"
-    },
-    "dashboard": {
-      "root": "dashboard",
-      "framework": "vite"
-    },
-    "frontend": {
-      "root": "frontend",
-      "framework": "vite"
+  "version": 2,
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "backend/**"
     }
   },
-  "rewrites": [
-    {
-      "source": "/dashboard",
-      "destination": {
-        "service": "dashboard",
-        "path": "/"
-      }
-    },
-    {
-      "source": "/dashboard/",
-      "destination": {
-        "service": "dashboard",
-        "path": "/"
-      }
-    },
-    {
-      "source": "/dashboard/(.*)",
-      "destination": {
-        "service": "dashboard",
-        "path": "/$1"
-      }
-    },
-    {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "backend"
-      }
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "frontend"
-      }
-    }
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/index.js" },
+    { "handle": "filesystem" },
+    { "src": "^/dashboard$", "dest": "/dashboard/index.html" },
+    { "src": "^/dashboard/(.*)$", "dest": "/dashboard/index.html" },
+    { "src": "^/(.*)$", "dest": "/index.html" }
   ]
 }
