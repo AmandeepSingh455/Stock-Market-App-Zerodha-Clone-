@@ -17,15 +17,13 @@ const run = (cmd, cwd, extraEnv = {}) => {
   });
 };
 
-const ensureInstalled = (dir) => {
-  if (!fs.existsSync(path.join(dir, "node_modules"))) {
-    run("npm ci --no-audit --no-fund", dir);
-  }
-};
+// Always install backend production dependencies
+run("npm ci --omit=dev --no-audit --no-fund", backendDir);
 
-ensureInstalled(backendDir);
-ensureInstalled(frontendDir);
-ensureInstalled(dashboardDir);
+// Always install devDependencies for frontend & dashboard so Vite is available
+// even when NODE_ENV=production is set in Vercel Environment Variables.
+run("npm ci --include=dev --no-audit --no-fund", frontendDir);
+run("npm ci --include=dev --no-audit --no-fund", dashboardDir);
 
 const sharedEnv = {
   VITE_API_URL:
