@@ -1,14 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { DASHBOARD_URL } from "../../config";
 import "../auth/Auth.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_MAX_BYTES = 72;
 
 function SignUP() {
-  const { signup } = useAuth();
+  const { signup, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      window.location.replace(DASHBOARD_URL);
+    }
+  }, [isLoading, isAuthenticated]);
 
   const [formData, setFormData] = useState({
     fullName: "",

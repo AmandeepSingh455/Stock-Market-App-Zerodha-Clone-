@@ -1,15 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { DASHBOARD_URL } from "../../config";
 import "./Auth.css";
 
-const DASHBOARD_URL = "http://localhost:5173";
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function Login() {
-  const { login } = useAuth();
+  const { login, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
   const successNotice = location.state?.message || "";
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      window.location.replace(DASHBOARD_URL);
+    }
+  }, [isLoading, isAuthenticated]);
 
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
