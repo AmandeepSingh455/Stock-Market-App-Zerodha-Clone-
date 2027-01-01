@@ -1,30 +1,40 @@
 function Team() {
   return (
     <div className="container">
-      <div className="row text-center mt-5">
+      <div className="row text-center mt-4 mt-md-5">
         <h1 className="fs-2">People</h1>
       </div>
 
-      <div className="row p-5 mt-5">
-        <div className="col-6 text-center">
-          <img
-            src="/Media/Picsart_26-11-17_19-12-48-762.jpg"
-            alt="Amandeep Singh"
+      <div className="row p-3 p-md-5 mt-3 mt-md-5 align-items-center g-4">
+        <div className="col-12 col-md-6 text-center">
+          <div
             style={{
-              width: "300px",
-              height: "300px",
+              width: "100%",
+              maxWidth: "280px",
+              aspectRatio: "1 / 1",
               borderRadius: "50%",
-              objectFit: "cover",
-              objectPosition: "center",
-                transform: "scale(1.15)",
+              overflow: "hidden",
+              margin: "0 auto",
             }}
-          />
+          >
+            <img
+              src="/Media/Picsart_26-11-17_19-12-48-762.jpg"
+              alt="Amandeep Singh"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center",
+                transform: "scale(1.15)",
+              }}
+            />
+          </div>
 
           <h4 className="mt-4">Amandeep Singh</h4>
           <p className="text-muted">MERN Stack Developer</p>
         </div>
 
-        <div className="col-6">
+        <div className="col-12 col-md-6">
           <p>
             Nithin bootstrapped and founded Zerodha in 2010 to overcome the
             hurdles he faced during his decade long stint as a trader. Today,

@@ -1,18 +1,21 @@
 function Hero() {
   return (
     <div className="container">
-      <div className="row text-center mt-5 p-5 border-bottom">
-        <h1 className="fs-2">
-          We pioneered the discount broking model in India. <br />
-          Now, we are breaking ground with our technology.
-        </h1>
+      <div className="row text-center mt-4 mt-md-5 p-3 p-md-5 border-bottom">
+        <div className="col-12">
+          <h1 className="fs-2">
+            We pioneered the discount broking model in India.{" "}
+            <br className="d-none d-md-inline" />
+            Now, we are breaking ground with our technology.
+          </h1>
+        </div>
       </div>
 
       <div
-        className="row mt-5 border-bottom  text-muted "
-        style={{ lineHeight: "1.8", fontSize: "1.2em" }}
+        className="row mt-4 mt-md-5 border-bottom text-muted"
+        style={{ lineHeight: "1.8", fontSize: "1.05em" }}
       >
-        <div className="col-6 p-5 ">
+        <div className="col-12 col-md-6 p-3 p-md-5">
           <p>
             We kick-started operations on the 15th of August, 2010 with the goal
             of breaking all barriers that traders and investors face in India in
@@ -32,7 +35,7 @@ function Hero() {
           </p>
         </div>
 
-        <div className="col-6 p-5">
+        <div className="col-12 col-md-6 p-3 p-md-5">
           <p>
             In addition, we run a number of popular open online educational and
             community initiatives to empower retail traders and investors.

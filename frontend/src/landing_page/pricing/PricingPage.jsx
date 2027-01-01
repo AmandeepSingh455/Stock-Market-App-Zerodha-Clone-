@@ -1,17 +1,20 @@
 function PricingPage() {
   return (
-    <div className="container ">
-      <div className="row p-5 mt-5 border-bottom text-center ">
-        <h1>Charges</h1>
-        <h3 className="text-muted fs-5">
-          Free equity investments and flat ₹20 traday and F&O trades
-        </h3>
+    <div className="container">
+      <div className="row p-3 p-md-5 mt-4 mt-md-5 border-bottom text-center">
+        <div className="col-12">
+          <h1>Charges</h1>
+          <h3 className="text-muted fs-5">
+            Free equity investments and flat ₹20 traday and F&amp;O trades
+          </h3>
+        </div>
       </div>
-      <div className="row  mt-5 tect-center">
-        <div className="col-4 p-3 text-center">
+      <div className="row mt-4 mt-md-5 text-center g-4">
+        <div className="col-12 col-md-4 p-3 text-center">
           <img
             src="/Media/pricingEquity.svg"
             alt="Free equity delivery"
+            className="img-fluid"
             style={{
               width: "100%",
               maxWidth: "250px",
@@ -21,7 +24,7 @@ function PricingPage() {
           />
 
           <h1
-            className="mt-5 mb-4"
+            className="mt-4 mt-md-5 mb-3 mb-md-4"
             style={{
               fontSize: "28px",
               fontWeight: "500",
@@ -42,10 +45,11 @@ function PricingPage() {
             brokerage.
           </p>
         </div>
-        <div className="col-4 p-3 text-center">
+        <div className="col-12 col-md-4 p-3 text-center">
           <img
             src="/Media/intradayTrades.svg"
             alt="Intraday trades"
+            className="img-fluid"
             style={{
               width: "100%",
               maxWidth: "250px",
@@ -55,14 +59,14 @@ function PricingPage() {
           />
 
           <h1
-            className="mt-5 mb-4"
+            className="mt-4 mt-md-5 mb-3 mb-md-4"
             style={{
               fontSize: "28px",
               fontWeight: "500",
               color: "#424242",
             }}
           >
-            Intraday and F&O trades
+            Intraday and F&amp;O trades
           </h1>
 
           <p
@@ -78,10 +82,11 @@ function PricingPage() {
           </p>
         </div>
 
-        <div className="col-4 p-3 text-center">
+        <div className="col-12 col-md-4 p-3 text-center">
           <img
             src="/Media/pricingMF.svg"
             alt="Free direct MF"
+            className="img-fluid"
             style={{
               width: "100%",
               maxWidth: "250px",
@@ -91,7 +96,7 @@ function PricingPage() {
           />
 
           <h1
-            className="mt-5 mb-4"
+            className="mt-4 mt-md-5 mb-3 mb-md-4"
             style={{
               fontSize: "28px",
               fontWeight: "500",
@@ -109,7 +114,7 @@ function PricingPage() {
             }}
           >
             All direct mutual fund investments are absolutely free — ₹0
-            commissions & DP charges.
+            commissions &amp; DP charges.
           </p>
         </div>
       </div>
