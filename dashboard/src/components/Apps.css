@@ -1,0 +1,256 @@
+.apps-header {
+  margin-bottom: 24px;
+}
+
+.apps-subtitle {
+  font-size: 0.9rem;
+  color: rgb(145, 145, 145);
+  margin-top: 6px;
+}
+
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.app-card {
+  background: #fff;
+  border: 1px solid #e6e8ec;
+  border-radius: 6px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-card:hover {
+  border-color: #c8d6eb;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.app-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.app-card h4 {
+  font-size: 1rem;
+  font-weight: 500;
+  color: rgb(71, 71, 71);
+  margin-bottom: 8px;
+}
+
+.app-card p {
+  font-size: 0.85rem;
+  color: rgb(130, 130, 130);
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.app-open-btn {
+  align-self: flex-start;
+  padding: 7px 18px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #fff;
+  background: #4184f3;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.app-open-btn:hover {
+  background: #2f6fd8;
+}
+
+.app-tool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ececec;
+}
+
+.app-back-btn {
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  color: rgb(71, 71, 71);
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.app-back-btn:hover {
+  background: #ebebeb;
+}
+
+.app-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.app-kpi-card {
+  border: 1px solid #e6e8ec;
+  border-radius: 5px;
+  padding: 14px 16px;
+  background: #fafafa;
+}
+
+.app-kpi-card span {
+  display: block;
+  font-size: 0.78rem;
+  color: rgb(145, 145, 145);
+  margin-bottom: 6px;
+}
+
+.app-kpi-card strong {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: rgb(71, 71, 71);
+}
+
+.app-chart-box {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.app-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.app-tab {
+  padding: 7px 14px;
+  font-size: 0.83rem;
+  color: rgb(71, 71, 71);
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.app-tab.active {
+  color: #fff;
+  background: #4184f3;
+  border-color: #4184f3;
+}
+
+.app-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.app-field label {
+  display: block;
+  font-size: 0.8rem;
+  color: rgb(110, 110, 110);
+  margin-bottom: 5px;
+}
+
+.app-field input {
+  width: 100%;
+  padding: 9px 11px;
+  font-size: 0.9rem;
+  border: 1px solid #d5d8de;
+  border-radius: 4px;
+  color: rgb(60, 60, 60);
+}
+
+.app-field input:focus {
+  outline: none;
+  border-color: #4184f3;
+}
+
+.app-result-box {
+  background: #fafafa;
+  border: 1px solid #e6e8ec;
+  border-radius: 5px;
+  padding: 16px;
+  font-size: 0.9rem;
+  color: rgb(71, 71, 71);
+  line-height: 1.7;
+}
+
+.app-topic-list {
+  display: grid;
+  gap: 12px;
+}
+
+.app-topic-card {
+  border: 1px solid #e6e8ec;
+  border-radius: 5px;
+  padding: 16px;
+  background: #fff;
+}
+
+.app-topic-card h4 {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgb(60, 60, 60);
+  margin-bottom: 6px;
+}
+
+.app-topic-card p {
+  font-size: 0.85rem;
+  color: rgb(120, 120, 120);
+  line-height: 1.6;
+}
+
+.app-search-input {
+  width: 100%;
+  max-width: 420px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  border: 1px solid #d5d8de;
+  border-radius: 4px;
+  margin-bottom: 18px;
+}
+
+.app-search-input:focus {
+  outline: none;
+  border-color: #4184f3;
+}
+
+.app-download-btn {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  color: #fff;
+  background: #4caf50;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.app-download-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .apps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
