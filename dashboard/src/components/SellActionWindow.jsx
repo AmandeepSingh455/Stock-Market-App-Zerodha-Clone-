@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
-import { Link } from "react-router-dom";
 
 import api from "../api";
-import { DEMO_MODE } from "../config";
-
 import GeneralContext from "./GeneralContext";
 
 import "./BuyActionWindow.css";
@@ -15,6 +12,7 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
   const [availableQty, setAvailableQty] = useState(0);
   const [isLoadingHolding, setIsLoadingHolding] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -43,53 +41,56 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
       });
   }, [uid, initialPrice]);
 
+  const qtyNum = Number(stockQuantity);
+  const priceNum = Number(stockPrice);
+  const estCredit =
+    Number.isFinite(qtyNum) && Number.isFinite(priceNum)
+      ? Math.max(0, qtyNum) * Math.max(0, priceNum)
+      : 0;
+
   const handleSellClick = async (e) => {
     e.preventDefault();
-    if (DEMO_MODE) {
-      setErrorMessage("Read-only demo mode: order submission is disabled.");
-      return;
-    }
     if (isSubmitting || isLoadingHolding) return;
 
-    const qty = Number(stockQuantity);
-    const price = Number(stockPrice);
-
-    if (!Number.isInteger(qty) || qty <= 0) {
+    if (!Number.isInteger(qtyNum) || qtyNum <= 0) {
       setErrorMessage("Quantity must be a positive whole number.");
       return;
     }
 
-    if (!Number.isFinite(price) || price <= 0) {
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
       setErrorMessage("Price must be greater than 0.");
       return;
     }
 
     if (availableQty <= 0) {
-      setErrorMessage(`You do not own any shares of ${uid} in demo holdings.`);
+      setErrorMessage(`You do not own any shares of ${uid} in your holdings.`);
       return;
     }
 
-    if (qty > availableQty) {
+    if (qtyNum > availableQty) {
       setErrorMessage(
-        `Cannot sell ${qty}. Available quantity for ${uid}: ${availableQty}.`
+        `Cannot sell ${qtyNum}. Available quantity for ${uid}: ${availableQty}.`
       );
       return;
     }
 
     setErrorMessage("");
+    setSuccessMessage("");
     setIsSubmitting(true);
 
     try {
       const res = await api.post("/api/newOrder", {
         name: uid,
-        qty,
-        price,
+        qty: qtyNum,
+        price: priceNum,
         mode: "SELL",
       });
 
+      setSuccessMessage(res.data?.message || `SELL order placed for ${uid}`);
       generalContext.triggerRefresh();
-      alert(res.data?.message || `SELL order placed for ${uid}`);
-      generalContext.closeSellWindow();
+      setTimeout(() => {
+        generalContext.closeSellWindow();
+      }, 600);
     } catch (err) {
       const message =
         err.response?.data?.message || "Failed to place SELL order.";
@@ -106,6 +107,11 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
 
   return (
     <div className="container" id="sell-window" draggable="true">
+      <div className="header" style={{ background: "#ff5722" }}>
+        <h3>
+          Sell {uid} <span>VIRTUAL PAPER TRADE</span>
+        </h3>
+      </div>
       <div className="regular-order">
         <div className="inputs">
           <fieldset>
@@ -117,7 +123,10 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
               min="1"
               step="1"
               max={availableQty || undefined}
-              onChange={(e) => setStockQuantity(e.target.value)}
+              onChange={(e) => {
+                setStockQuantity(e.target.value);
+                setErrorMessage("");
+              }}
               value={stockQuantity}
             />
           </fieldset>
@@ -129,7 +138,10 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
               id="sell-price"
               min="0.05"
               step="0.05"
-              onChange={(e) => setStockPrice(e.target.value)}
+              onChange={(e) => {
+                setStockPrice(e.target.value);
+                setErrorMessage("");
+              }}
               value={stockPrice}
             />
           </fieldset>
@@ -139,31 +151,42 @@ const SellActionWindow = ({ uid, initialPrice = 0 }) => {
             {errorMessage}
           </p>
         )}
+        {successMessage && (
+          <p style={{ color: "rgb(72, 194, 55)", fontSize: "0.8rem", marginTop: "8px" }}>
+            {successMessage}
+          </p>
+        )}
       </div>
 
       <div className="buttons">
         <span>
           {isLoadingHolding
             ? "Checking holdings..."
-            : `Available qty: ${availableQty}`}
+            : `Avail qty: ${availableQty} · Est ₹${estCredit.toFixed(2)}`}
         </span>
         <div>
-          <Link
-            to=""
+          <button
+            type="button"
             className="btn"
+            disabled={isSubmitting || isLoadingHolding}
             style={{
               background: "#ff5722",
-              ...(isSubmitting || isLoadingHolding || DEMO_MODE
-                ? { opacity: 0.6, pointerEvents: "none" }
-                : {}),
+              border: "none",
+              cursor: isSubmitting || isLoadingHolding ? "not-allowed" : "pointer",
+              opacity: isSubmitting || isLoadingHolding ? 0.6 : 1,
             }}
             onClick={handleSellClick}
           >
-            {DEMO_MODE ? "Demo Only" : isSubmitting ? "Placing..." : "Sell"}
-          </Link>
-          <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
+            {isSubmitting ? "Placing..." : "Sell"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-grey"
+            style={{ border: "none", cursor: "pointer" }}
+            onClick={handleCancelClick}
+          >
             Cancel
-          </Link>
+          </button>
         </div>
       </div>
     </div>

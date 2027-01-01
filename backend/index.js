@@ -9,13 +9,19 @@ const { HoldingModel } = require("./model/HoldingModel");
 const { PositionsModel } = require("./model/PositionsModel");
 const { OrdersModel } = require("./model/OrdersModel");
 const { UserModel } = require("./model/UserModel");
+const { WalletModel } = require("./model/WalletModel");
+const { TransactionModel } = require("./model/TransactionModel");
 const { requireAuth, verifyCsrf } = require("./middleware/authMiddleware");
 const authRoutes = require("./routes/authRoutes");
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
 const isDemoMode = process.env.DEMO_MODE === "true";
-const dbName = process.env.MONGO_DB_NAME || (isDemoMode ? "zerodha_demo" : "zerodha");
+const dbName =
+  process.env.MONGO_DB_NAME || (isDemoMode ? "zerodha_demo" : "zerodha");
+
+const STARTING_VIRTUAL_BALANCE = 100000;
+const MAX_SINGLE_DEPOSIT = 1000000;
 
 const allowedOrigins = Array.from(
   new Set(
@@ -67,10 +73,33 @@ async function connectDB() {
   PositionsModel.useConnection(mongoose.connection);
   OrdersModel.useConnection(mongoose.connection);
   UserModel.useConnection(mongoose.connection);
+  WalletModel.useConnection(mongoose.connection);
+  TransactionModel.useConnection(mongoose.connection);
 
   await UserModel.createIndexes();
+  await WalletModel.createIndexes();
   return cachedConnection;
 }
+
+const getOrCreateWallet = async (userId) => {
+  let wallet = await WalletModel.findOne({ userId });
+  if (!wallet) {
+    wallet = await WalletModel.findOneAndUpdate(
+      { userId },
+      {
+        $setOnInsert: {
+          userId,
+          balance: STARTING_VIRTUAL_BALANCE,
+          openingBalance: STARTING_VIRTUAL_BALANCE,
+          totalDeposited: 0,
+          usedMargin: 0,
+        },
+      },
+      { new: true, upsert: true }
+    );
+  }
+  return wallet;
+};
 
 app.use(async (req, res, next) => {
   try {
@@ -85,6 +114,7 @@ app.use(async (req, res, next) => {
 app.get("/api/health", (req, res) => {
   return res.json({
     status: "ok",
+    paperTrading: true,
     demoMode: isDemoMode,
     databaseConnected: mongoose.connection.readyState === 1,
   });
@@ -122,13 +152,90 @@ const getAllOrders = async (req, res) => {
   }
 };
 
-const createNewOrder = async (req, res) => {
-  if (isDemoMode) {
-    return res.status(403).json({
-      message: "Read-only demo mode: order submission is disabled.",
+const getWallet = async (req, res) => {
+  try {
+    const wallet = await getOrCreateWallet(req.user._id);
+    return res.json({
+      balance: Number(wallet.balance.toFixed(2)),
+      openingBalance: Number(wallet.openingBalance.toFixed(2)),
+      totalDeposited: Number(wallet.totalDeposited.toFixed(2)),
+      usedMargin: Number(wallet.usedMargin.toFixed(2)),
     });
+  } catch (err) {
+    console.error("Error fetching wallet:", err);
+    return res.status(500).json({ message: "Failed to fetch virtual wallet" });
   }
+};
 
+const depositFunds = async (req, res) => {
+  try {
+    const amount = Number(req.body?.amount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res
+        .status(400)
+        .json({ message: "Deposit amount must be a positive number" });
+    }
+
+    if (amount > MAX_SINGLE_DEPOSIT) {
+      return res.status(400).json({
+        message: `Maximum single virtual deposit is ₹${MAX_SINGLE_DEPOSIT.toLocaleString("en-IN")}`,
+      });
+    }
+
+    const roundedAmount = Number(amount.toFixed(2));
+    await getOrCreateWallet(req.user._id);
+
+    const updatedWallet = await WalletModel.findOneAndUpdate(
+      { userId: req.user._id },
+      {
+        $inc: {
+          balance: roundedAmount,
+          totalDeposited: roundedAmount,
+        },
+      },
+      { new: true }
+    );
+
+    const transaction = await new TransactionModel({
+      userId: req.user._id,
+      type: "DEPOSIT",
+      amount: roundedAmount,
+      balanceAfter: Number(updatedWallet.balance.toFixed(2)),
+      note: "Virtual demo funds added",
+    }).save();
+
+    return res.status(201).json({
+      message: `₹${roundedAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })} virtual funds added to your wallet`,
+      wallet: {
+        balance: Number(updatedWallet.balance.toFixed(2)),
+        openingBalance: Number(updatedWallet.openingBalance.toFixed(2)),
+        totalDeposited: Number(updatedWallet.totalDeposited.toFixed(2)),
+        usedMargin: Number(updatedWallet.usedMargin.toFixed(2)),
+      },
+      transaction,
+    });
+  } catch (err) {
+    console.error("Error depositing virtual funds:", err);
+    return res.status(500).json({ message: "Failed to add virtual funds" });
+  }
+};
+
+const getTransactions = async (req, res) => {
+  try {
+    const transactions = await TransactionModel.find({
+      userId: req.user._id,
+    }).sort({ _id: -1 });
+    return res.json(transactions);
+  } catch (err) {
+    console.error("Error fetching transactions:", err);
+    return res
+      .status(500)
+      .json({ message: "Failed to fetch transaction history" });
+  }
+};
+
+const createNewOrder = async (req, res) => {
   try {
     if (!req.body) {
       return res.status(400).json({ message: "Request body is missing" });
@@ -165,15 +272,33 @@ const createNewOrder = async (req, res) => {
       return res.status(400).json({ message: "Mode must be BUY or SELL" });
     }
 
+    const roundedPrice = Number(price.toFixed(2));
+    const orderValue = Number((qty * roundedPrice).toFixed(2));
+    const currentWallet = await getOrCreateWallet(req.user._id);
+
     let updatedHolding = null;
+    let updatedWallet = null;
 
     if (mode === "BUY") {
+      updatedWallet = await WalletModel.findOneAndUpdate(
+        { userId: req.user._id, balance: { $gte: orderValue } },
+        { $inc: { balance: -orderValue, usedMargin: orderValue } },
+        { new: true }
+      );
+
+      if (!updatedWallet) {
+        return res.status(400).json({
+          message: `Insufficient virtual balance. Required: ₹${orderValue.toFixed(2)}, Available: ₹${currentWallet.balance.toFixed(2)}`,
+        });
+      }
+
       const existingHolding = await HoldingModel.findOne({ name });
 
       if (existingHolding) {
         const totalQty = existingHolding.qty + qty;
         const newAvg =
-          (existingHolding.avg * existingHolding.qty + price * qty) / totalQty;
+          (existingHolding.avg * existingHolding.qty + roundedPrice * qty) /
+          totalQty;
         const netPercent = ((existingHolding.price - newAvg) / newAvg) * 100;
 
         existingHolding.qty = totalQty;
@@ -184,8 +309,8 @@ const createNewOrder = async (req, res) => {
         const newHolding = new HoldingModel({
           name,
           qty,
-          avg: Number(price.toFixed(2)),
-          price: Number(price.toFixed(2)),
+          avg: roundedPrice,
+          price: roundedPrice,
           net: "+0.00%",
           day: "+0.00%",
         });
@@ -229,20 +354,52 @@ const createNewOrder = async (req, res) => {
           });
         }
       }
+
+      const marginRelease = Math.min(currentWallet.usedMargin, orderValue);
+      updatedWallet = await WalletModel.findOneAndUpdate(
+        { userId: req.user._id },
+        {
+          $inc: {
+            balance: orderValue,
+            usedMargin: -marginRelease,
+          },
+        },
+        { new: true }
+      );
     }
 
-    const newOrder = new OrdersModel({
+    const savedOrder = await new OrdersModel({
       name,
       qty,
-      price: Number(price.toFixed(2)),
+      price: roundedPrice,
       mode,
-    });
-    const savedOrder = await newOrder.save();
+    }).save();
+
+    const transaction = await new TransactionModel({
+      userId: req.user._id,
+      type: mode,
+      name,
+      qty,
+      price: roundedPrice,
+      amount: orderValue,
+      balanceAfter: Number(updatedWallet.balance.toFixed(2)),
+      note:
+        mode === "BUY"
+          ? `Bought ${qty} ${name} @ ₹${roundedPrice.toFixed(2)}`
+          : `Sold ${qty} ${name} @ ₹${roundedPrice.toFixed(2)}`,
+    }).save();
 
     return res.status(201).json({
-      message: `${mode} order for ${name} completed successfully`,
+      message: `${mode} order for ${qty} ${name} @ ₹${roundedPrice.toFixed(2)} completed successfully`,
       order: savedOrder,
       holding: updatedHolding,
+      wallet: {
+        balance: Number(updatedWallet.balance.toFixed(2)),
+        openingBalance: Number(updatedWallet.openingBalance.toFixed(2)),
+        totalDeposited: Number(updatedWallet.totalDeposited.toFixed(2)),
+        usedMargin: Number(updatedWallet.usedMargin.toFixed(2)),
+      },
+      transaction,
     });
   } catch (err) {
     console.error("Error creating order:", err);
@@ -259,6 +416,15 @@ app.get("/api/allPositions", requireAuth, getAllPositions);
 
 app.get("/allOrders", requireAuth, getAllOrders);
 app.get("/api/allOrders", requireAuth, getAllOrders);
+
+app.get("/wallet", requireAuth, getWallet);
+app.get("/api/wallet", requireAuth, getWallet);
+
+app.post("/wallet/deposit", requireAuth, verifyCsrf, depositFunds);
+app.post("/api/wallet/deposit", requireAuth, verifyCsrf, depositFunds);
+
+app.get("/transactions", requireAuth, getTransactions);
+app.get("/api/transactions", requireAuth, getTransactions);
 
 app.post("/newOrder", requireAuth, verifyCsrf, createNewOrder);
 app.post("/api/newOrder", requireAuth, verifyCsrf, createNewOrder);

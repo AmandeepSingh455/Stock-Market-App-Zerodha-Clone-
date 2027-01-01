@@ -1,9 +1,6 @@
-import React, { useState, useContext } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useContext } from "react";
 
 import api from "../api";
-import { DEMO_MODE } from "../config";
-
 import GeneralContext from "./GeneralContext";
 
 import "./BuyActionWindow.css";
@@ -12,44 +9,71 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
   const generalContext = useContext(GeneralContext);
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(initialPrice);
+  const [walletBalance, setWalletBalance] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    api
+      .get("/api/wallet")
+      .then((res) => {
+        setWalletBalance(res.data.balance);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch wallet balance:", err);
+      });
+  }, []);
+
+  const qtyNum = Number(stockQuantity);
+  const priceNum = Number(stockPrice);
+  const marginRequired =
+    Number.isFinite(qtyNum) && Number.isFinite(priceNum)
+      ? Math.max(0, qtyNum) * Math.max(0, priceNum)
+      : 0;
 
   const handleBuyClick = async (e) => {
     e.preventDefault();
-    if (DEMO_MODE) {
-      setErrorMessage("Read-only demo mode: order submission is disabled.");
-      return;
-    }
     if (isSubmitting) return;
 
-    const qty = Number(stockQuantity);
-    const price = Number(stockPrice);
-
-    if (!Number.isInteger(qty) || qty <= 0) {
+    if (!Number.isInteger(qtyNum) || qtyNum <= 0) {
       setErrorMessage("Quantity must be a positive whole number.");
       return;
     }
 
-    if (!Number.isFinite(price) || price <= 0) {
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
       setErrorMessage("Price must be greater than 0.");
       return;
     }
 
+    if (walletBalance !== null && marginRequired > walletBalance) {
+      setErrorMessage(
+        `Insufficient virtual balance. Required: ₹${marginRequired.toFixed(2)}, Available: ₹${walletBalance.toFixed(2)}. Add funds in Funds tab.`
+      );
+      return;
+    }
+
     setErrorMessage("");
+    setSuccessMessage("");
     setIsSubmitting(true);
 
     try {
       const res = await api.post("/api/newOrder", {
         name: uid,
-        qty,
-        price,
+        qty: qtyNum,
+        price: priceNum,
         mode: "BUY",
       });
 
+      if (res.data?.wallet?.balance !== undefined) {
+        setWalletBalance(res.data.wallet.balance);
+      }
+
+      setSuccessMessage(res.data?.message || `BUY order placed for ${uid}`);
       generalContext.triggerRefresh();
-      alert(res.data?.message || `BUY order placed for ${uid}`);
-      generalContext.closeBuyWindow();
+      setTimeout(() => {
+        generalContext.closeBuyWindow();
+      }, 600);
     } catch (err) {
       const message =
         err.response?.data?.message || "Failed to place BUY order.";
@@ -64,14 +88,13 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
     generalContext.closeBuyWindow();
   };
 
-  const marginRequired =
-    Number.isFinite(Number(stockQuantity)) &&
-    Number.isFinite(Number(stockPrice))
-      ? (Math.max(0, Number(stockQuantity)) * Math.max(0, Number(stockPrice))).toFixed(2)
-      : "0.00";
-
   return (
     <div className="container" id="buy-window" draggable="true">
+      <div className="header">
+        <h3>
+          Buy {uid} <span>VIRTUAL PAPER TRADE</span>
+        </h3>
+      </div>
       <div className="regular-order">
         <div className="inputs">
           <fieldset>
@@ -82,7 +105,10 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
               id="qty"
               min="1"
               step="1"
-              onChange={(e) => setStockQuantity(e.target.value)}
+              onChange={(e) => {
+                setStockQuantity(e.target.value);
+                setErrorMessage("");
+              }}
               value={stockQuantity}
             />
           </fieldset>
@@ -94,7 +120,10 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
               id="price"
               min="0.05"
               step="0.05"
-              onChange={(e) => setStockPrice(e.target.value)}
+              onChange={(e) => {
+                setStockPrice(e.target.value);
+                setErrorMessage("");
+              }}
               value={stockPrice}
             />
           </fieldset>
@@ -104,26 +133,38 @@ const BuyActionWindow = ({ uid, initialPrice = 0 }) => {
             {errorMessage}
           </p>
         )}
+        {successMessage && (
+          <p style={{ color: "rgb(72, 194, 55)", fontSize: "0.8rem", marginTop: "8px" }}>
+            {successMessage}
+          </p>
+        )}
       </div>
 
       <div className="buttons">
-        <span>Margin required ₹{marginRequired}</span>
+        <span>
+          Margin ₹{marginRequired.toFixed(2)}
+          {walletBalance !== null
+            ? ` · Avail ₹${walletBalance.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            : ""}
+        </span>
         <div>
-          <Link
-            to=""
+          <button
+            type="button"
             className="btn btn-blue"
+            style={{ border: "none", cursor: isSubmitting ? "not-allowed" : "pointer", opacity: isSubmitting ? 0.6 : 1 }}
+            disabled={isSubmitting}
             onClick={handleBuyClick}
-            style={
-              isSubmitting || DEMO_MODE
-                ? { opacity: 0.6, pointerEvents: "none" }
-                : undefined
-            }
           >
-            {DEMO_MODE ? "Demo Only" : isSubmitting ? "Placing..." : "Buy"}
-          </Link>
-          <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
+            {isSubmitting ? "Placing..." : "Buy"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-grey"
+            style={{ border: "none", cursor: "pointer" }}
+            onClick={handleCancelClick}
+          >
             Cancel
-          </Link>
+          </button>
         </div>
       </div>
     </div>
