@@ -1,9 +1,9 @@
 function Stat() {
   return (
-    <div className="container p-5">
-      <div className="row" p-5>
-        <div className="col-6 p-5">
-          <h1 className="fd-2 mb-5">Trust with confidence</h1>
+    <div className="container p-3 p-md-5">
+      <div className="row align-items-center">
+        <div className="col-12 col-md-6 p-3 p-md-5">
+          <h1 className="fs-2 mb-4 mb-md-5">Trust with confidence</h1>
           <h2 className="fs-4">Customer-first always</h2>
           <p className="text-muted">
             That's why 1.8+ crore customers trust Zerodha with ~ ₹9 lakh crores
@@ -28,31 +28,19 @@ function Stat() {
             money.
           </p>
         </div>
-        <div className="col-6 p-5">
+        <div className="col-12 col-md-6 p-3 p-md-5 text-center">
           <img
             src="/Media/ecosystem.png"
-            style={{
-              width: "90%",
-            }}
+            className="img-fluid"
+            style={{ width: "90%" }}
             alt=""
           />
-          <div className="text-center">
-            <a
-              href=""
-              className="mx-5"
-              style={{
-                textDecoration: "none",
-              }}
-            >
-              Explore our Products <i class="fa-solid fa-arrow-right-long"></i>
+          <div className="d-flex flex-wrap justify-content-center gap-3 gap-md-4 mt-3">
+            <a href="" style={{ textDecoration: "none" }}>
+              Explore our Products <i className="fa-solid fa-arrow-right-long"></i>
             </a>
-            <a
-              href=""
-              style={{
-                textDecoration: "none",
-              }}
-            >
-              Try kite Demo <i class="fa-solid fa-arrow-right-long"></i>
+            <a href="" style={{ textDecoration: "none" }}>
+              Try kite Demo <i className="fa-solid fa-arrow-right-long"></i>
             </a>
           </div>
         </div>

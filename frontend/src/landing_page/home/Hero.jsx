@@ -6,37 +6,35 @@ function Hero() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="container p-5 mb-5">
+    <div className="container p-3 p-md-5 mb-4 mb-md-5">
       <div className="row text-center">
-        <img src="/Media/homeHero.png" alt="Hero Image" className="mb-5" />
-        <h1 className="mt-5">Invest in everything</h1>
-        <p>
-          Online platform to invest in stocks, IPOs, derivatives, mutual funds,
-          ETFs, bonds, and more.
-        </p>
-        {isAuthenticated ? (
-          <a
-            href={DASHBOARD_URL}
-            className="p-2 btn btn-primary fs-5 mb-5"
-            style={{
-              width: "20%",
-              margin: "0 auto",
-            }}
-          >
-            Open Dashboard
-          </a>
-        ) : (
-          <Link
-            to="/signup"
-            className="p-2 btn btn-primary fs-5 mb-5"
-            style={{
-              width: "20%",
-              margin: "0 auto",
-            }}
-          >
-            Sign up for free
-          </Link>
-        )}
+        <div className="col-12">
+          <img
+            src="/Media/homeHero.png"
+            alt="Hero Image"
+            className="img-fluid mb-4 mb-md-5"
+          />
+          <h1 className="mt-3 mt-md-5">Invest in everything</h1>
+          <p className="mb-4">
+            Online platform to invest in stocks, IPOs, derivatives, mutual funds,
+            ETFs, bonds, and more.
+          </p>
+          {isAuthenticated ? (
+            <a
+              href={DASHBOARD_URL}
+              className="p-2 btn btn-primary fs-5 mb-4 mb-md-5 cta-btn"
+            >
+              Open Dashboard
+            </a>
+          ) : (
+            <Link
+              to="/signup"
+              className="p-2 btn btn-primary fs-5 mb-4 mb-md-5 cta-btn"
+            >
+              Sign up for free
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

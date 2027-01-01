@@ -8,18 +8,18 @@ function LeftSection({
   appStore,
 }) {
   return (
-    <div className="container ">
-      <div className="row border-top p-5">
-        <div className="col-6 p-5">
-          <img src={imageURL} alt="" />
+    <div className="container">
+      <div className="row border-top p-3 p-md-5 align-items-center">
+        <div className="col-12 col-md-6 p-3 p-md-5 text-center">
+          <img src={imageURL} alt={productName} className="img-fluid" />
         </div>
-        <div className="col-6 p-5 mt-5">
+        <div className="col-12 col-md-6 p-3 p-md-5 mt-2 mt-md-5">
           <h1>{productName}</h1>
           <p>{productDescription}</p>
           <div
+            className="d-flex flex-wrap"
             style={{
-              display: "flex",
-              gap: "80px",
+              gap: "24px 48px",
               fontSize: "17px",
               fontWeight: "500",
             }}
@@ -38,16 +38,12 @@ function LeftSection({
               Learn more &nbsp;&rarr;
             </a>
           </div>
-          <div className="mt-3">
+          <div className="d-flex flex-wrap align-items-center gap-3 mt-4">
             <a href={googlePlay}>
-              <img src="Media/googlePlayBadge.svg" alt="" />
+              <img src="Media/googlePlayBadge.svg" alt="Google Play" />
             </a>
             <a href={appStore}>
-              <img
-                src="Media/appstoreBadge.svg"
-                style={{ marginLeft: "50px" }}
-                alt=""
-              />
+              <img src="Media/appstoreBadge.svg" alt="App Store" />
             </a>
           </div>
         </div>

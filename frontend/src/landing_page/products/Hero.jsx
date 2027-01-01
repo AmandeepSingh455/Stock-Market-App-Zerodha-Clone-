@@ -4,10 +4,8 @@ function Hero() {
   return (
     <div className="container">
       <div
-        className="row text-center"
+        className="row text-center py-5 py-md-5"
         style={{
-          paddingTop: "110px",
-          paddingBottom: "145px",
           color: "#424242",
         }}
       >

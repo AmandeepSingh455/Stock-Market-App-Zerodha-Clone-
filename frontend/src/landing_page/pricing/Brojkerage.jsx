@@ -3,8 +3,8 @@ function Brojkerage() {
     <div className="container my-5">
       <h2 className="mb-4">Charges explained</h2>
 
-      <div className="row" style={{ fontSize: "14px", lineHeight: "1.7" }}>
-        <div className="col-6" style={{ flex: "1 1 360px" }}>
+      <div className="row g-4" style={{ fontSize: "14px", lineHeight: "1.7" }}>
+        <div className="col-12 col-md-6">
           <h5>Securities/Commodities transaction tax</h5>
           <p>
             Tax by the government when transacting on the exchanges. Charged as
@@ -106,7 +106,7 @@ function Brojkerage() {
           </ul>
         </div>
 
-        <div className="col-6" style={{ flex: "1 1 360px" }}>
+        <div className="col-12 col-md-6">
           <h5>GST</h5>
           <p>
             Tax levied by the government on the services rendered. 18% of
